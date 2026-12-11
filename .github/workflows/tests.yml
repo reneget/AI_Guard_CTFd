@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff==0.17.7
+      - name: Ruff check
+        run: ruff check --output-format=github .
+      - name: Ruff format
+        run: ruff format --check .
+
+  tests:
+    name: CTFd ${{ matrix.ctfd }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported, the version used for the screenshots, and the latest 3.8.x.
+        ctfd: ["3.8.4", "3.8.8", "3.8.9"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Check out CTFd ${{ matrix.ctfd }}
+        run: git clone --depth 1 --branch ${{ matrix.ctfd }} https://github.com/CTFd/CTFd.git ctfd
+
+      - name: Install CTFd
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ctfd/requirements.txt
+          pip install pytest
+
+      - name: Install the plugin
+        run: |
+          mkdir -p ctfd/CTFd/plugins/ai_guard
+          rsync -a --exclude .git ./ ctfd/CTFd/plugins/ai_guard/
+
+      - name: Run the plugin tests
+        working-directory: ctfd
+        run: python -m pytest CTFd/plugins/ai_guard/tests -p no:randomly -q

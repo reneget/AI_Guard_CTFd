@@ -1,0 +1,75 @@
+name: Bug report
+description: Something in AI Guard does not work as documented
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste real flags, tokens or participant data.
+        For a security issue use the private link in SECURITY.md instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, what happened instead, and how to reproduce it.
+      placeholder: |
+        1. Install the plugin on CTFd 3.8.9
+        2. Submit a flag ...
+        3. The score stays at 0
+    validations:
+      required: true
+
+  - type: input
+    id: ctfd
+    attributes:
+      label: CTFd version
+      placeholder: "3.8.9"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - MariaDB / MySQL
+        - PostgreSQL
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: CTFd user mode
+      options:
+        - teams
+        - users
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: CTFd log lines around the plugin (`grep -i "ai guard"`). Remove secrets.
+      render: shell
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Non-default settings
+      description: Settings you changed from the defaults (weights, threshold, mode).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I am running a supported version (CTFd 3.8.x)
+          required: true
+        - label: I searched existing issues
+          required: true
