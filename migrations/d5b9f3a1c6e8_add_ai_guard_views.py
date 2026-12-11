@@ -7,7 +7,6 @@ Create Date: 2026-10-21 20:00:00.000000
 """
 
 import sqlalchemy as sa
-
 from CTFd.plugins.migrations import get_all_tables
 
 revision = "d5b9f3a1c6e8"
@@ -30,9 +29,7 @@ def upgrade(op=None):
         sa.ForeignKeyConstraint(["team_id"], ["teams.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.ForeignKeyConstraint(["viewer_id"], ["users.id"], ondelete="SET NULL"),
-        sa.ForeignKeyConstraint(
-            ["challenge_id"], ["challenges.id"], ondelete="CASCADE"
-        ),
+        sa.ForeignKeyConstraint(["challenge_id"], ["challenges.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("team_id", "challenge_id"),
         sa.UniqueConstraint("user_id", "challenge_id"),

@@ -7,7 +7,6 @@ Create Date: 2026-10-21 22:00:00.000000
 """
 
 import sqlalchemy as sa
-
 from CTFd.plugins.migrations import get_all_tables
 
 revision = "e7c1a4b2d9f0"

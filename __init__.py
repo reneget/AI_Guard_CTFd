@@ -14,8 +14,6 @@ import logging
 import os
 import time
 
-from flask import jsonify, request
-
 from CTFd.models import db
 from CTFd.plugins import (
     register_admin_plugin_menu_bar,
@@ -26,6 +24,7 @@ from CTFd.plugins.flags import FLAG_CLASSES
 from CTFd.plugins.migrations import upgrade
 from CTFd.utils.config import is_teams_mode
 from CTFd.utils.user import get_current_team, get_current_user
+from flask import jsonify, request
 
 from . import (
     config,
@@ -34,6 +33,8 @@ from . import (
 from .detector import get_shame, process_attempt, record_view
 from .flags import HONEYPOT_FLAG_TYPE, HoneypotFlag
 from .routes import ai_guard
+
+__version__ = "1.0.0"
 
 log = logging.getLogger("ai_guard")
 
@@ -59,9 +60,7 @@ def block_shamed_attempts():
         return None
     # "paused" is a status the CTFd themes already display as a warning
     message = config.text("shame_blocked", is_teams_mode())
-    return jsonify(
-        {"success": True, "data": {"status": "paused", "message": message}}
-    ), 403
+    return jsonify({"success": True, "data": {"status": "paused", "message": message}}), 403
 
 
 def after_challenge_view(response):
@@ -91,9 +90,7 @@ def after_attempt(response):
         status = (result.get("data") or {}).get("status")
         if status not in HANDLED_STATUSES:
             return response
-        payload = (
-            request.get_json(silent=True) if request.is_json else request.form
-        ) or {}
+        payload = (request.get_json(silent=True) if request.is_json else request.form) or {}
         challenge_id = int(payload.get("challenge_id"))
         submission = str(payload.get("submission") or "").strip()
         # CTFd authenticates the request with an access token only for JSON requests
