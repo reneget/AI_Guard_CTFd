@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">AI Guard — CTFd plugin against AI-automated challenge solving</title>
+  <desc id="desc">Dark banner with a shield and radar emblem, the AI Guard wordmark and its main capabilities. Shield outline from Lucide (ISC).</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0f1e"/>
+      <stop offset="0.55" stop-color="#0e1730"/>
+      <stop offset="1" stop-color="#101c3a"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0.30"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.5" r="0.45">
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#5b7bb5" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+
+  <!-- left accent bar -->
+  <rect x="0" y="0" width="8" height="360" fill="url(#edge)"/>
+
+  <!-- shield + radar emblem -->
+  <g>
+    <circle cx="1090" cy="180" r="150" fill="none" stroke="#2dd4bf" stroke-opacity="0.14" stroke-width="1.6"/>
+    <circle cx="1090" cy="180" r="124" fill="none" stroke="#2dd4bf" stroke-opacity="0.20" stroke-width="1.4" stroke-dasharray="6 9"/>
+
+    <g transform="translate(934 23) scale(13)">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+            fill="#0d1a33" stroke="url(#edge)" stroke-width="0.20"/>
+    </g>
+
+    <circle cx="1090" cy="180" r="62" fill="none" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="2"/>
+    <circle cx="1090" cy="180" r="44" fill="none" stroke="#2dd4bf" stroke-opacity="0.42" stroke-width="1.6"/>
+    <circle cx="1090" cy="180" r="26" fill="none" stroke="#2dd4bf" stroke-opacity="0.60" stroke-width="1.4"/>
+    <path d="M1090 180 L1090 118 A62 62 0 0 1 1144 149 Z" fill="url(#sweep)"/>
+    <path d="M1090 180 L1144 149" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.95"/>
+    <circle cx="1090" cy="180" r="6" fill="#2dd4bf"/>
+    <circle cx="1144" cy="149" r="5" fill="#f59e0b"/>
+    <circle cx="1062" cy="211" r="4" fill="#ef4444"/>
+    <circle cx="1123" cy="216" r="3.5" fill="#f59e0b" fill-opacity="0.9"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="84" y="150" font-family="'DejaVu Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+        font-size="86" font-weight="700" fill="#f8fafc" letter-spacing="-2">AI Guard</text>
+  <text x="86" y="196" font-family="'DejaVu Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+        font-size="24" fill="#9fb3d1" letter-spacing="0.5">A CTFd plugin against AI-automated challenge solving</text>
+
+  <!-- capability pills -->
+  <g font-family="'DejaVu Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="600">
+    <g transform="translate(86 236)">
+      <rect width="196" height="40" rx="20" fill="#12233f" stroke="#2dd4bf" stroke-opacity="0.45"/>
+      <circle cx="22" cy="20" r="5" fill="#2dd4bf"/>
+      <text x="38" y="26" fill="#d7f6e9">Risk score 0–10</text>
+    </g>
+    <g transform="translate(298 236)">
+      <rect width="150" height="40" rx="20" fill="#12233f" stroke="#f59e0b" stroke-opacity="0.45"/>
+      <circle cx="22" cy="20" r="5" fill="#f59e0b"/>
+      <text x="38" y="26" fill="#fbe7c3">5 signals</text>
+    </g>
+    <g transform="translate(464 236)">
+      <rect width="164" height="40" rx="20" fill="#12233f" stroke="#a78bfa" stroke-opacity="0.45"/>
+      <circle cx="22" cy="20" r="5" fill="#a78bfa"/>
+      <text x="38" y="26" fill="#e6dcff">Honeypots</text>
+    </g>
+    <g transform="translate(644 236)">
+      <rect width="210" height="40" rx="20" fill="#12233f" stroke="#f87171" stroke-opacity="0.45"/>
+      <circle cx="22" cy="20" r="5" fill="#f87171"/>
+      <text x="38" y="26" fill="#ffd9d9">Wall of shame</text>
+    </g>
+  </g>
+</svg>
