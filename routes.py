@@ -1,5 +1,9 @@
 import re
 
+from CTFd.models import Challenges, Flags, db
+from CTFd.utils.config import is_teams_mode
+from CTFd.utils.decorators import admins_only, authed_only
+from CTFd.utils.user import get_current_team, get_current_user
 from flask import (
     Blueprint,
     abort,
@@ -11,11 +15,6 @@ from flask import (
     url_for,
 )
 from sqlalchemy import func
-
-from CTFd.models import Challenges, Flags, db
-from CTFd.utils.config import is_teams_mode
-from CTFd.utils.decorators import admins_only, authed_only
-from CTFd.utils.user import get_current_team, get_current_user
 
 from . import config, detector, kinds, notify
 from .flags import HONEYPOT_FLAG_TYPE, MATCH_MODES
@@ -48,9 +47,7 @@ def account_names(ids):
     if not ids:
         return {}
     model = detector.account_model()
-    rows = (
-        model.query.with_entities(model.id, model.name).filter(model.id.in_(ids)).all()
-    )
+    rows = model.query.with_entities(model.id, model.name).filter(model.id.in_(ids)).all()
     return {row.id: row.name for row in rows}
 
 
@@ -149,9 +146,7 @@ def board():
     event_column = detector.account_id_column(AIGuardEvent)
     signal_counts = dict(
         db.session.query(event_column, func.count(AIGuardEvent.id))
-        .filter(
-            event_column.in_(account_ids or [-1]), AIGuardEvent.kind.in_(kinds.SIGNALS)
-        )
+        .filter(event_column.in_(account_ids or [-1]), AIGuardEvent.kind.in_(kinds.SIGNALS))
         .group_by(event_column)
         .all()
     )
@@ -174,9 +169,7 @@ def board():
     stats = {
         "risky": sum(1 for r in rows if r["state"].score > 0),
         "over": sum(1 for r in rows if r["state"].score >= threshold),
-        "auto_hidden": sum(
-            1 for r in rows if r["state"].auto_hidden and r["account"].hidden
-        ),
+        "auto_hidden": sum(1 for r in rows if r["state"].auto_hidden and r["account"].hidden),
         "honeypots": Flags.query.filter_by(type=HONEYPOT_FLAG_TYPE).count(),
     }
     return render_template(
@@ -251,9 +244,7 @@ def account_action(account_id):
         if detector.get_shame(account_id) is not None:
             flash("Remove the account from the wall of shame first", "danger")
         else:
-            detector.admin_unhide(
-                account, admin, reset=request.form.get("reset") == "y"
-            )
+            detector.admin_unhide(account, admin, reset=request.form.get("reset") == "y")
             flash(f'"{account.name}" restored to the scoreboard', "success")
     elif action == "shame":
         comment = (request.form.get("comment") or "").strip()[:500]
@@ -277,9 +268,7 @@ def account_action(account_id):
         flash(f'"{account.name}": {kinds.label(action).lower()}', "success")
     else:
         abort(400)
-    return redirect(
-        safe_next(url_for("ai_guard.account_detail", account_id=account_id))
-    )
+    return redirect(safe_next(url_for("ai_guard.account_detail", account_id=account_id)))
 
 
 @ai_guard.route("/admin/ai_guard/events")
@@ -323,9 +312,7 @@ def events_ack():
 @admins_only
 def honeypots():
     flags = (
-        Flags.query.filter_by(type=HONEYPOT_FLAG_TYPE)
-        .order_by(Flags.challenge_id, Flags.id)
-        .all()
+        Flags.query.filter_by(type=HONEYPOT_FLAG_TYPE).order_by(Flags.challenge_id, Flags.id).all()
     )
     hits = dict(
         db.session.query(AIGuardEvent.flag_id, func.count(AIGuardEvent.id))
@@ -349,9 +336,7 @@ def honeypots():
 @ai_guard.route("/admin/ai_guard/honeypots", methods=["POST"])
 @admins_only
 def honeypots_create():
-    challenge = Challenges.query.filter_by(
-        id=request.form.get("challenge_id", type=int)
-    ).first()
+    challenge = Challenges.query.filter_by(id=request.form.get("challenge_id", type=int)).first()
     content = (request.form.get("content") or "").strip()
     mode = request.form.get("data", "")
     if challenge is None or not content or mode not in MATCH_MODES:
@@ -410,9 +395,7 @@ def settings():
                 config.set(name, raw)
                 continue
             try:
-                config.set(
-                    name, kind(raw.replace(",", ".")) if kind is float else kind(raw)
-                )
+                config.set(name, kind(raw.replace(",", ".")) if kind is float else kind(raw))
             except ValueError:
                 errors.append(name)
         if errors:
@@ -573,9 +556,7 @@ def api_scores():
                     "whitelisted": s.whitelisted,
                     "auto_hidden": s.auto_hidden,
                     "shamed": getattr(s, column.key) in shamed,
-                    "url": url_for(
-                        "ai_guard.account_detail", account_id=getattr(s, column.key)
-                    ),
+                    "url": url_for("ai_guard.account_detail", account_id=getattr(s, column.key)),
                 }
                 for s in states
             },
@@ -654,9 +635,7 @@ def api_notice_read(notice_id):
         AIGuardNotice.id == notice_id,
         detector.account_clause(AIGuardNotice, account.id),
     ).first_or_404()
-    exists = AIGuardNoticeRead.query.filter_by(
-        notice_id=notice.id, user_id=user.id
-    ).first()
+    exists = AIGuardNoticeRead.query.filter_by(notice_id=notice.id, user_id=user.id).first()
     if exists is None:
         db.session.add(AIGuardNoticeRead(notice_id=notice.id, user_id=user.id))
         db.session.commit()

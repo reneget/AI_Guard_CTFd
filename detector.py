@@ -2,9 +2,6 @@ import datetime
 import json
 import logging
 
-from flask import url_for
-from sqlalchemy.exc import IntegrityError
-
 from CTFd.cache import (
     cache,
     clear_standings,
@@ -14,6 +11,8 @@ from CTFd.cache import (
 from CTFd.models import Challenges, Solves, Teams, Users, db
 from CTFd.utils.config import is_teams_mode
 from CTFd.utils.dates import ctftime
+from flask import url_for
+from sqlalchemy.exc import IntegrityError
 
 from . import config, kinds, notify
 from .flags import find_honeypot
@@ -49,9 +48,7 @@ def account_columns(account):
 
 
 def account_clause(model, account_id):
-    return (
-        model.team_id == account_id if is_teams_mode() else model.user_id == account_id
-    )
+    return model.team_id == account_id if is_teams_mode() else model.user_id == account_id
 
 
 def account_id_column(model):
@@ -129,9 +126,7 @@ def record_view(user, team, challenge_id):
     account = team if is_teams_mode() else user
     if account is None:
         return
-    cache_key = (
-        f"ai_guard_view_{'t' if is_teams_mode() else 'u'}_{account.id}_{challenge_id}"
-    )
+    cache_key = f"ai_guard_view_{'t' if is_teams_mode() else 'u'}_{account.id}_{challenge_id}"
     if cache.get(cache_key):
         return
     exists = AIGuardView.query.filter(
@@ -187,9 +182,7 @@ def detect_honeypot(account, user, challenge, submission):
     if already is not None:
         return None
     flag_challenge = Challenges.query.filter_by(id=flag.challenge_id).first()
-    flag_challenge_name = (
-        flag_challenge.name if flag_challenge else f"#{flag.challenge_id}"
-    )
+    flag_challenge_name = flag_challenge.name if flag_challenge else f"#{flag.challenge_id}"
     summary = f'{user.name} submitted the honeypot flag of "{flag_challenge_name}"'
     if flag.challenge_id != challenge.id:
         summary += f' (sent to "{challenge.name}")'
@@ -225,9 +218,7 @@ def detect_fast_delta(user, challenge, solve):
         return None
     if weight <= 0:
         return None
-    previous_name = (
-        previous.challenge.name if previous.challenge else f"#{previous.challenge_id}"
-    )
+    previous_name = previous.challenge.name if previous.challenge else f"#{previous.challenge_id}"
     summary = (
         f'{user.name} solved "{challenge.name}" {fmt_seconds(delta)} '
         f'after "{previous_name}" (threshold {limit} s)'
@@ -471,18 +462,14 @@ def alert_admins(account, state, events, hidden_now, was_hidden):
             f"• {kinds.label(e.kind)} (+{e.weight:g}): {e.details_dict.get('summary', '')}"
         )
     try:
-        lines.append(
-            url_for("ai_guard.account_detail", account_id=account.id, _external=True)
-        )
+        lines.append(url_for("ai_guard.account_detail", account_id=account.id, _external=True))
     except RuntimeError:
         pass
     subject = f'[AI Guard] {noun} "{account.name}"' + (" hidden" if hidden_now else "")
     notify.send_external("\n".join(lines), subject=subject)
 
 
-def process_attempt(
-    user, team, challenge_id, submission, status, via_token=False, user_agent=None
-):
+def process_attempt(user, team, challenge_id, submission, status, via_token=False, user_agent=None):
     """Analyze a processed flag submission. Called after the attempt API has responded."""
     if not config.get("enabled") or not ctftime():
         return None
@@ -501,9 +488,7 @@ def process_attempt(
         db.session.rollback()
         return None
 
-    signals = detect(
-        account, user, challenge, submission, status, state, via_token, user_agent
-    )
+    signals = detect(account, user, challenge, submission, status, state, via_token, user_agent)
     if not signals:
         db.session.rollback()
         return None
@@ -599,9 +584,7 @@ def admin_shame(account, admin, comment=""):
     summary = f"{admin.name}: put on the wall of shame"
     if comment:
         summary += f" ({comment})"
-    add_event(
-        account, kinds.SHAME, 0, state.score, summary, actor=admin, acknowledged=True
-    )
+    add_event(account, kinds.SHAME, 0, state.score, summary, actor=admin, acknowledged=True)
     db.session.add(
         AIGuardNotice(
             title=config.text("shame_notice_title", is_teams_mode()),

@@ -8,8 +8,6 @@ checkout with the plugin installed into CTFd/plugins/ai_guard:
 import datetime
 
 import pytest
-from freezegun import freeze_time
-
 from CTFd.models import Solves, Submissions, Teams, Users
 from CTFd.plugins.ai_guard import config, notify
 from CTFd.plugins.ai_guard.models import (
@@ -21,6 +19,7 @@ from CTFd.plugins.ai_guard.models import (
 )
 from CTFd.utils import set_config
 from CTFd.utils.security.auth import generate_user_token
+from freezegun import freeze_time
 from tests.helpers import (
     create_ctfd,
     destroy_ctfd,
@@ -100,9 +99,7 @@ def test_plugin_registers_flag_type_and_admin_pages():
             assert r.status_code == 200, path
         assert "AI Guard" in admin.get("/admin/ai_guard").get_data(as_text=True)
         settings_page = admin.get("/admin/ai_guard/settings").get_data(as_text=True)
-        assert (
-            'name="threshold"' in settings_page and 'name="auto_hide"' in settings_page
-        )
+        assert 'name="threshold"' in settings_page and 'name="auto_hide"' in settings_page
 
         # honeypot can be created from the plugin page
         with admin.session_transaction() as sess:
@@ -194,9 +191,7 @@ def test_honeypot_then_fast_solve_hides_user_and_notifies():
     sent = []
     with app.app_context():
         chal_ids = make_challenges(app, 3)
-        gen_flag(
-            app.db, challenge_id=chal_ids[0], content="flag{llm_trap}", type="honeypot"
-        )
+        gen_flag(app.db, challenge_id=chal_ids[0], content="flag{llm_trap}", type="honeypot")
         set_config("ai_guard_webhook_url", "https://hooks.example.test/x")
 
         original_post, original_thread = notify._post, notify.threading.Thread
@@ -240,12 +235,7 @@ def test_honeypot_then_fast_solve_hides_user_and_notifies():
         assert data["hidden"] is True
         (notice,) = data["notices"]
         assert notice["title"] == config.DEFAULT_NOTICE_TITLE
-        assert (
-            client.post(
-                f"/ai_guard/api/notice/{notice['id']}/read", json={}
-            ).status_code
-            == 200
-        )
+        assert client.post(f"/ai_guard/api/notice/{notice['id']}/read", json={}).status_code == 200
         data = client.get("/ai_guard/api/notice").get_json()["data"]
         assert data["hidden"] is True and data["notices"] == []
 
@@ -263,9 +253,7 @@ def test_honeypot_then_fast_solve_hides_user_and_notifies():
             "auto_hide",
         ]
         scores = admin.get("/admin/ai_guard/api/scores").get_json()
-        assert (
-            scores["data"]["2"]["score"] == 7.5 and scores["data"]["2"]["auto_hidden"]
-        )
+        assert scores["data"]["2"]["score"] == 7.5 and scores["data"]["2"]["auto_hidden"]
         assert admin.get("/admin/ai_guard/account/2").status_code == 200
         r = admin.post("/admin/ai_guard/api/alerts/ack", json={})
         assert r.get_json()["unacked"] == 0
@@ -299,9 +287,7 @@ def test_team_hidden_instantly_and_admin_restores():
     with app.app_context():
         set_config("ai_guard_honeypot_weight", "8")
         chal_ids = make_challenges(app, 3)
-        gen_flag(
-            app.db, challenge_id=chal_ids[1], content="flag{trap}", type="honeypot"
-        )
+        gen_flag(app.db, challenge_id=chal_ids[1], content="flag{trap}", type="honeypot")
         team = gen_team(app.db, member_count=2)
         team_id = team.id
         members = [m.name for m in team.members]
@@ -335,9 +321,7 @@ def test_team_hidden_instantly_and_admin_restores():
             f"/admin/ai_guard/account/{team_id}/action",
             data={"nonce": nonce, "action": "whitelist"},
         )
-        gen_flag(
-            app.db, challenge_id=chal_ids[2], content="flag{trap2}", type="honeypot"
-        )
+        gen_flag(app.db, challenge_id=chal_ids[2], content="flag{trap2}", type="honeypot")
         assert submit(second, chal_ids[2], "flag{trap2}") == "correct"
         assert state_for(team_id=team_id).score == 0
         assert Teams.query.filter_by(id=team_id).first().hidden is False
@@ -355,9 +339,7 @@ def test_settings_page_and_disabled_detection():
             for name, (kind, default, _l, _h) in config.SETTINGS.items()
             if kind is not bool
         }
-        form.update(
-            {"nonce": nonce, "threshold": "5,5", "burst_count": "3", "auto_hide": "y"}
-        )
+        form.update({"nonce": nonce, "threshold": "5,5", "burst_count": "3", "auto_hide": "y"})
         assert admin.post("/admin/ai_guard/settings", data=form).status_code == 302
         assert config.get("threshold") == 5.5
         assert config.get("burst_count") == 3
@@ -380,9 +362,7 @@ def test_admin_submissions_are_ignored():
     with app.app_context():
         chal_ids = make_challenges(app, 2)
         admin = login_as_user(app, name="admin")
-        gen_flag(
-            app.db, challenge_id=chal_ids[0], content="flag{trap}", type="honeypot"
-        )
+        gen_flag(app.db, challenge_id=chal_ids[0], content="flag{trap}", type="honeypot")
         submit(admin, chal_ids[0], "flag{trap}")
         assert events() == []
         assert AIGuardState.query.count() == 0
@@ -492,12 +472,8 @@ def test_wall_of_shame():
     app = make_app(user_mode="teams")
     with app.app_context():
         chal_ids = make_challenges(app, 4)
-        shamed = gen_team(
-            app.db, name="Cheaters", email="c@examplectf.com", member_count=2
-        )
-        honest = gen_team(
-            app.db, name="Honest", email="h@examplectf.com", member_count=1
-        )
+        shamed = gen_team(app.db, name="Cheaters", email="c@examplectf.com", member_count=2)
+        honest = gen_team(app.db, name="Honest", email="h@examplectf.com", member_count=1)
         shamed_id = shamed.id
         cheater_name = shamed.members[0].name
         cheater_id = shamed.members[0].id
@@ -608,9 +584,7 @@ def test_wall_of_shame():
         assert submit(cheater, chal_ids[1], "flag{1}") == "correct"
         assert Teams.query.filter_by(id=shamed_id).first().hidden is True
         with app.test_client() as anonymous:
-            assert "Cheaters" not in anonymous.get("/wall-of-shame").get_data(
-                as_text=True
-            )
+            assert "Cheaters" not in anonymous.get("/wall-of-shame").get_data(as_text=True)
         kinds_logged = [e.kind for e in events() if e.team_id == shamed_id]
         assert "shame" in kinds_logged and "unshame" in kinds_logged
     destroy_ctfd(app)
@@ -621,9 +595,7 @@ def test_custom_participant_texts():
     with app.app_context():
         set_config("ai_guard_honeypot_weight", "8")
         chal_ids = make_challenges(app, 2)
-        gen_flag(
-            app.db, challenge_id=chal_ids[0], content="flag{trap}", type="honeypot"
-        )
+        gen_flag(app.db, challenge_id=chal_ids[0], content="flag{trap}", type="honeypot")
         register_user(app)
         client = login_as_user(app)
         admin = login_as_user(app, name="admin")
@@ -673,10 +645,7 @@ def test_custom_participant_texts():
         )
         assert config.get("shame_title") == "Доска позора"
         shame_page = admin.get("/admin/ai_guard/shame").get_data(as_text=True)
-        assert (
-            'name="shame_blocked"' in shame_page
-            and "Сдача флагов заблокирована" in shame_page
-        )
+        assert 'name="shame_blocked"' in shame_page and "Сдача флагов заблокирована" in shame_page
 
         # auto-hide uses the custom notice and banner
         assert submit(client, chal_ids[0], "flag{trap}") == "correct"
@@ -687,9 +656,7 @@ def test_custom_participant_texts():
         assert notice["content"] == "Откройте тикет у организаторов."
 
         # the wall of shame uses the custom notice, blocked message and page title
-        admin.post(
-            "/admin/ai_guard/account/2/action", data={"nonce": nonce, "action": "shame"}
-        )
+        admin.post("/admin/ai_guard/account/2/action", data={"nonce": nonce, "action": "shame"})
         r = client.post(
             "/api/v1/challenges/attempt",
             json={"challenge_id": chal_ids[1], "submission": "flag{1}"},

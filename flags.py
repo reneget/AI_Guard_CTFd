@@ -30,7 +30,7 @@ def _matches(content, data, provided):
     if len(saved) != len(provided):
         return False
     result = 0
-    for x, y in zip(saved, provided):
+    for x, y in zip(saved, provided, strict=True):
         result |= ord(x) ^ ord(y)
     return result == 0
 

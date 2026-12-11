@@ -7,7 +7,6 @@ Create Date: 2026-10-21 12:00:00.000000
 """
 
 import sqlalchemy as sa
-
 from CTFd.plugins.migrations import get_all_tables
 
 revision = "c3a7e1f0b2d4"
@@ -57,9 +56,7 @@ def upgrade(op=None):
             sa.ForeignKeyConstraint(["team_id"], ["teams.id"], ondelete="CASCADE"),
             sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
             sa.ForeignKeyConstraint(["actor_id"], ["users.id"], ondelete="SET NULL"),
-            sa.ForeignKeyConstraint(
-                ["challenge_id"], ["challenges.id"], ondelete="SET NULL"
-            ),
+            sa.ForeignKeyConstraint(["challenge_id"], ["challenges.id"], ondelete="SET NULL"),
             sa.PrimaryKeyConstraint("id"),
         )
         for column in ("team_id", "user_id", "flag_id", "kind", "acknowledged", "date"):
@@ -88,9 +85,7 @@ def upgrade(op=None):
             sa.Column("notice_id", sa.Integer(), nullable=True),
             sa.Column("user_id", sa.Integer(), nullable=True),
             sa.Column("date", sa.DateTime(), nullable=True),
-            sa.ForeignKeyConstraint(
-                ["notice_id"], ["aiguard_notices.id"], ondelete="CASCADE"
-            ),
+            sa.ForeignKeyConstraint(["notice_id"], ["aiguard_notices.id"], ondelete="CASCADE"),
             sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
             sa.PrimaryKeyConstraint("id"),
             sa.UniqueConstraint("notice_id", "user_id"),

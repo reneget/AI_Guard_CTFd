@@ -29,9 +29,7 @@ DEFAULT_SHAME_NOTICE_TEXT = (
     "excluded from the scoreboard."
 )
 
-DEFAULT_SHAME_BLOCKED = (
-    "Flag submission is disabled: {account} is on the wall of shame."
-)
+DEFAULT_SHAME_BLOCKED = "Flag submission is disabled: {account} is on the wall of shame."
 
 # name -> (type, default, min, max)
 SETTINGS = {
