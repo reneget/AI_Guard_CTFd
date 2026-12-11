@@ -5,3 +5,7 @@ updates:
     schedule:
       interval: monthly
     labels: ["ci"]
+    groups:
+      # init and analyze must be the same version, otherwise the action refuses to run
+      codeql-action:
+        patterns: ["github/codeql-action*"]
