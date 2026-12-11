@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="AI Guard logo">
+  <title>AI Guard</title>
+  <desc>Shield emblem with a radar sweep: detection plus protection. Shield outline from Lucide (ISC).</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1121"/>
+      <stop offset="1" stop-color="#12233f"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22c55e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#22c55e" stop-opacity="0.30"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="250" r="198" fill="none" stroke="#2dd4bf" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="256" cy="250" r="164" fill="none" stroke="#2dd4bf" stroke-opacity="0.20" stroke-width="1.5" stroke-dasharray="7 11"/>
+
+  <!-- shield outline: Lucide "shield", scaled -->
+  <g transform="translate(16 12) scale(20)">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          fill="#0d1a33" stroke="url(#edge)" stroke-width="0.20"/>
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+          fill="none" stroke="#2dd4bf" stroke-opacity="0.35" stroke-width="0.08"/>
+  </g>
+
+  <!-- radar inside the shield -->
+  <g>
+    <circle cx="256" cy="246" r="96" fill="none" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="2.5"/>
+    <circle cx="256" cy="246" r="64" fill="none" stroke="#2dd4bf" stroke-opacity="0.42" stroke-width="2"/>
+    <circle cx="256" cy="246" r="32" fill="none" stroke="#2dd4bf" stroke-opacity="0.60" stroke-width="1.8"/>
+    <path d="M256 246 L256 150 A96 96 0 0 1 339 198 Z" fill="url(#sweep)"/>
+    <path d="M256 246 L339 198" stroke="#2dd4bf" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.95"/>
+    <circle cx="256" cy="246" r="8" fill="#2dd4bf"/>
+    <circle cx="339" cy="198" r="7.5" fill="#f59e0b"/>
+    <circle cx="207" cy="292" r="6" fill="#ef4444"/>
+    <circle cx="306" cy="300" r="5" fill="#f59e0b" fill-opacity="0.9"/>
+    <circle cx="296" cy="196" r="4.5" fill="#2dd4bf" fill-opacity="0.8"/>
+  </g>
+</svg>
