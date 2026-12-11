@@ -1,0 +1,40 @@
+name: Feature request
+description: A new signal, setting or integration for AI Guard
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What situation is not covered today? A real competition example helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should the plugin do, and where (detector, admin UI, alerts, docs)?
+    validations:
+      required: true
+
+  - type: textarea
+    id: data
+    attributes:
+      label: Which CTFd data could measure it
+      description: For a new signal — what is recorded by CTFd and what would trigger the signal.
+
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: False-positive risk
+      description: Which legitimate team behaviour could trigger it, and how should that be tuned?
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the README
+          required: true
